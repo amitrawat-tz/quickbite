@@ -1,0 +1,540 @@
+# QuickBite API requests, one section per user story, including the failure cases.
+# Works in Visual Studio and in VS Code with the REST Client extension.
+# Run the requests from top to bottom: later requests reuse ids captured by "# @name" requests above them.
+# Use port 5080 for `dotnet run`, or 8080 for `docker compose up`.
+
+@baseUrl = http://localhost:5080
+@unknownId = 00000000-0000-0000-0000-000000000001
+
+#############################################################################
+# Restaurants
+#############################################################################
+
+### US-01 Onboard a restaurant (201, starts closed)
+# @name createRestaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Curry Leaf",
+  "city": "Chennai"
+}
+
+### US-01 Missing name and city too long (400)
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "city": "A city name that is far too long to be accepted because the limit is one hundred characters in total, so this fails"
+}
+
+### US-04 Open the restaurant (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "isOpen": true
+}
+
+### US-04 Open it again: no change (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "isOpen": true
+}
+
+### US-04 Missing isOpen (400)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/status
+Content-Type: application/json
+
+{}
+
+### US-04 Unknown restaurant (404)
+PUT {{baseUrl}}/api/restaurants/{{unknownId}}/status
+Content-Type: application/json
+
+{
+  "isOpen": false
+}
+
+### US-02 Browse open restaurants in Bengaluru, newest first
+GET {{baseUrl}}/api/restaurants?city=bengaluru&isOpen=true&sortBy=joinedAt&sortDirection=desc
+
+### US-02 Browse by name: page 2, two restaurants per page
+GET {{baseUrl}}/api/restaurants?sortBy=name&page=2&pageSize=2
+
+### US-02 Unknown sort field and page size too large (400)
+GET {{baseUrl}}/api/restaurants?sortBy=rating&pageSize=500
+
+### US-03 Restaurant details with available dish count (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}
+
+### US-03 Unknown restaurant (404)
+GET {{baseUrl}}/api/restaurants/{{unknownId}}
+
+#############################################################################
+# Menu
+#############################################################################
+
+### US-05 Add a dish (201, available straight away)
+# @name addDish
+POST {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Ghee Roast Dosa",
+  "description": "Crisp rice crepe roasted in ghee",
+  "price": 140,
+  "category": "MainCourse",
+  "isVegetarian": true
+}
+
+### US-05 Add a second dish; 99.999 is stored as 100.00 (201)
+# @name addSecondDish
+POST {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Filter Coffee",
+  "price": 99.999,
+  "category": "beverage"
+}
+
+### US-05 Price out of range and unknown category (400)
+POST {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Mystery Dish",
+  "price": 0,
+  "category": "Soup"
+}
+
+### US-05 Unknown restaurant (404)
+POST {{baseUrl}}/api/restaurants/{{unknownId}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Idli",
+  "price": 60,
+  "category": "Starter"
+}
+
+### View the new dish (the Location of the 201 above)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+
+### US-06 Edit the dish: all four fields are replaced (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Ghee Roast Dosa",
+  "description": "Served with three chutneys",
+  "price": 150,
+  "category": "MainCourse"
+}
+
+### US-06 Edit with a price above 10000 (400)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Ghee Roast Dosa",
+  "price": 10000.01,
+  "category": "MainCourse"
+}
+
+### US-06 Unknown dish (404)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{unknownId}}
+Content-Type: application/json
+
+{
+  "name": "Ghee Roast Dosa",
+  "price": 150,
+  "category": "MainCourse"
+}
+
+### US-07 Take the coffee off sale (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addSecondDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{
+  "isAvailable": false
+}
+
+### US-07 Missing isAvailable (400)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addSecondDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{}
+
+### US-07 Dish under another restaurant is not found (404)
+PUT {{baseUrl}}/api/restaurants/{{unknownId}}/dishes/{{addSecondDish.response.body.$.id}}/availability
+Content-Type: application/json
+
+{
+  "isAvailable": true
+}
+
+### US-08 Browse the menu: main courses up to 150, available only, cheapest first
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?category=MainCourse&maxPrice=150&availableOnly=true&sortBy=price&sortDirection=asc
+
+### US-08 Browse the whole menu by name, one dish per page
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?sortBy=name&page=1&pageSize=1
+
+### US-08 Unknown sort field and category (400)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?sortBy=rating&category=Soup
+
+### US-08 Unknown restaurant (404)
+GET {{baseUrl}}/api/restaurants/{{unknownId}}/dishes
+
+### US-15 Add a vegetarian dish (201)
+# @name addVegDish
+POST {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Sambar Vada",
+  "price": 90,
+  "category": "Starter",
+  "isVegetarian": true
+}
+
+### US-15 Edit it as a Sprint 1 client would, without isVegetarian: the flag is kept (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addVegDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Sambar Vada",
+  "price": 95,
+  "category": "Starter"
+}
+
+### US-15 Vegetarian dishes only (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?vegetarianOnly=true
+
+### US-15 Vegetarian, available and up to 100 (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?vegetarianOnly=true&availableOnly=true&maxPrice=100
+
+### US-15 vegetarianOnly that is not true or false (400)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes?vegetarianOnly=maybe
+
+### US-15 Clear the flag (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addVegDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Sambar Vada",
+  "price": 95,
+  "category": "Starter",
+  "isVegetarian": false
+}
+
+#############################################################################
+# Customers
+#############################################################################
+
+### US-09 Sign up a customer; the email is stored in lower case (201)
+# A random number keeps the email unique, so the file can be run more than once.
+# @name signUp
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Meera Nair",
+  "email": "Meera.Nair{{$randomInt 1000 999999}}@Example.com",
+  "phone": "9845012345"
+}
+
+### US-09 Sign up again with the same email (409)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Someone Else",
+  "email": "{{signUp.response.body.$.email}}",
+  "phone": "9123456780"
+}
+
+### US-09 Same email as sample customer Priya Sharma, in different case (409)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Priya S",
+  "email": "PRIYA.SHARMA@Example.COM",
+  "phone": "9123456780"
+}
+
+### US-09 Missing name, invalid email, phone with +91 (400)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "email": "meera@example",
+  "phone": "+919845012345"
+}
+
+### View the new customer (200)
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}
+
+### Unknown customer (404)
+GET {{baseUrl}}/api/customers/{{unknownId}}
+
+### List customers, newest first (200)
+GET {{baseUrl}}/api/customers?sortBy=joinedAt&sortDirection=desc&pageSize=5
+
+### Find a sample customer by email, in any case, to get their id (200)
+GET {{baseUrl}}/api/customers?email=PRIYA.SHARMA@Example.com
+
+### Customers whose name contains "nair", in any case (200)
+GET {{baseUrl}}/api/customers?name=nair
+
+### Invalid email filter and unknown sort field (400)
+GET {{baseUrl}}/api/customers?email=priya&sortBy=phone
+
+#############################################################################
+# Orders
+# Uses Curry Leaf (opened above), its dosa at 150, the coffee taken off sale and the new customer.
+#############################################################################
+
+### US-10 Place an order: 2 x 150 = 300, below 500 so the fee of 40 applies (201)
+# @name placeOrder
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 2 }
+  ]
+}
+
+### US-10 Place a larger order: 4 x 150 = 600, free delivery (201)
+# @name placeSecondOrder
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 4 }
+  ]
+}
+
+### US-10 Missing customer, quantity 11 and the same dish twice (400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 11 },
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 }
+  ]
+}
+
+### US-10 No dishes at all (400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": []
+}
+
+### US-10 Unknown customer (404)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{unknownId}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 }
+  ]
+}
+
+### US-10 Unknown restaurant (404)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{unknownId}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 }
+  ]
+}
+
+### US-10 The coffee is off sale and the other dish does not exist; both are listed (422)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 },
+    { "dishId": "{{addSecondDish.response.body.$.id}}", "quantity": 1 },
+    { "dishId": "{{unknownId}}", "quantity": 1 }
+  ]
+}
+
+### A second restaurant, which starts closed (201)
+# @name closedRestaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Night Owl Kitchen",
+  "city": "Chennai"
+}
+
+### US-10 Order from a closed restaurant (422)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{closedRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 }
+  ]
+}
+
+### US-11 View the first order with its lines and amounts (200)
+GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
+
+### US-11 Unknown order (404)
+GET {{baseUrl}}/api/orders/{{unknownId}}
+
+### US-12 The customer's order history, newest first (200)
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders
+
+### US-12 Only Placed orders, one per page (200)
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?status=Placed&page=1&pageSize=1
+
+### US-12 Unknown status (400)
+GET {{baseUrl}}/api/customers/{{signUp.response.body.$.id}}/orders?status=Lost
+
+### US-12 Unknown customer (404)
+GET {{baseUrl}}/api/customers/{{unknownId}}/orders
+
+### US-13 The kitchen starts on the second order (200)
+PUT {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### US-14 The customer tries to cancel it now (409, as in Figure 4)
+POST {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Changed my mind"
+}
+
+### US-13 Skip straight to Delivered (409)
+PUT {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Delivered"
+}
+
+### US-13 Out for delivery (200)
+PUT {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "OutForDelivery"
+}
+
+### US-13 Delivered (200)
+PUT {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Delivered"
+}
+
+### US-13 Any change after Delivered (409)
+PUT {{baseUrl}}/api/orders/{{placeSecondOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### US-13 Unknown status value (400)
+PUT {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Shipped"
+}
+
+### US-13 Unknown order (404)
+PUT {{baseUrl}}/api/orders/{{unknownId}}/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### Restaurant orders: Curry Leaf's incoming orders, newest first (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/orders
+
+### Restaurant orders: the kitchen queue, Placed orders oldest first (200)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/orders?status=Placed&sortDirection=asc
+
+### Restaurant orders: unknown status and sort direction (400)
+GET {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/orders?status=Lost&sortDirection=oldest
+
+### Restaurant orders: unknown restaurant (404)
+GET {{baseUrl}}/api/restaurants/{{unknownId}}/orders
+
+### US-16 Cancel without a reason (400)
+POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+
+### US-16 Blank reason (400)
+POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "   "
+}
+
+### US-14 Cancel the first order while it is still Placed (200)
+POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Ordered from the wrong address"
+}
+
+### US-16 The details show the reason and when it was cancelled (200)
+GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
+
+### US-14 Cancel it again (409)
+POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Changed my mind"
+}
+
+### US-14 Unknown order (404)
+POST {{baseUrl}}/api/orders/{{unknownId}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Changed my mind"
+}
