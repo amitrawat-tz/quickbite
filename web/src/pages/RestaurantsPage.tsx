@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { restaurants, type RestaurantFilter } from '../api/quickbite'
 import { Empty, ErrorPanel, Loading, OpenBadge, Pager } from '../components/common'
-import { when } from '../format'
+import { Icon } from '../components/Icon'
+import { day } from '../format'
 import { useApi } from '../hooks/useApi'
 
 // US-02: browse restaurants by city and open status, sorted and paged.
@@ -23,7 +24,7 @@ export default function RestaurantsPage() {
             change({ city: city.trim() || undefined })
           }}
         >
-          <input placeholder="City, e.g. Pune" value={city} onChange={e => setCity(e.target.value)} />
+          <input aria-label="City" placeholder="City, e.g. Pune" value={city} onChange={e => setCity(e.target.value)} />
           <button>Search</button>
         </form>
         <label className="check">
@@ -31,6 +32,7 @@ export default function RestaurantsPage() {
           Open now
         </label>
         <select
+          aria-label="Sort by"
           value={`${filter.sortBy}:${filter.sortDirection}`}
           onChange={e => {
             const [sortBy, sortDirection] = e.target.value.split(':') as [RestaurantFilter['sortBy'], RestaurantFilter['sortDirection']]
@@ -45,17 +47,19 @@ export default function RestaurantsPage() {
       </div>
 
       <ErrorPanel error={list.error} />
-      <Loading loading={list.loading}>
+      <Loading loading={list.loading} hasData={!!list.data}>
         {list.data?.items.length === 0 && <Empty>No restaurants match. Try another city, or clear "Open now".</Empty>}
-        <div className="grid">
+        <div className="grid wide-tiles">
           {list.data?.items.map(r => (
-            <Link key={r.id} to={`/restaurants/${r.id}`} className="card tile">
+            <Link key={r.id} to={`/restaurants/${r.id}`} className="tile">
               <div className="tile-head">
-                <h3>{r.name}</h3>
+                <h2>{r.name}</h2>
                 <OpenBadge isOpen={r.isOpen} />
               </div>
-              <p className="muted">{r.city}</p>
-              <p className="muted small">On QuickBite since {when(r.joinedAt)}</p>
+              <p className="place">
+                <Icon name="pin" size={18} /> {r.city}
+              </p>
+              <p className="hint">On QuickBite since {day(r.joinedAt)}</p>
             </Link>
           ))}
         </div>

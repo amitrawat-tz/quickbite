@@ -14,10 +14,10 @@ export default function WelcomePage() {
 
   return (
     <>
-      <section className="hero">
-        <h1>QuickBite</h1>
-        <p>Order food from local restaurants, or run your restaurant's menu and kitchen queue.</p>
-      </section>
+      <div className="welcome-head">
+        <h1>Order food, or run the kitchen</h1>
+        <p>Continue as a customer to place an order, or as a restaurant to prepare it.</p>
+      </div>
       <div className="columns">
         <CustomerEntry />
         <ManagerEntry />
@@ -26,15 +26,23 @@ export default function WelcomePage() {
   )
 }
 
+const sampleEmails = ['priya.sharma@example.com', 'rahul.verma@example.com', 'ananya.iyer@example.com']
+
 function CustomerEntry() {
   const { signIn } = useSession()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [email, setEmail] = useState('priya.sharma@example.com')
+  const [email, setEmail] = useState(sampleEmails[0])
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState<unknown>()
   const [busy, setBusy] = useState(false)
+
+  const switchTo = (next: 'login' | 'signup') => {
+    setMode(next)
+    setError(undefined)
+    if (next !== mode) setEmail(next === 'login' ? sampleEmails[0] : '')
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -57,14 +65,14 @@ function CustomerEntry() {
   }
 
   return (
-    <section className="card">
-      <h2>I'm hungry</h2>
-      <div className="tabs">
-        <button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
+    <section className="panel">
+      <h2>Customer</h2>
+      <div className="segmented" role="group" aria-label="Customer account">
+        <button type="button" aria-pressed={mode === 'login'} onClick={() => switchTo('login')}>
           I have an account
         </button>
-        <button className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
-          Sign up (US-09)
+        <button type="button" aria-pressed={mode === 'signup'} onClick={() => switchTo('signup')}>
+          Sign up
         </button>
       </div>
       <form onSubmit={submit} className="stack">
@@ -85,13 +93,18 @@ function CustomerEntry() {
           </label>
         )}
         <ErrorPanel error={error} />
-        <button className="primary" disabled={busy}>
+        <button className="primary wide" disabled={busy}>
           {mode === 'login' ? 'Continue' : 'Create account'}
         </button>
         {mode === 'login' && (
-          <p className="muted small">
-            Sample customers: priya.sharma@example.com, rahul.verma@example.com, ananya.iyer@example.com
-          </p>
+          <div className="samples">
+            <p className="hint">Sample customers</p>
+            {sampleEmails.map(sample => (
+              <button key={sample} type="button" aria-pressed={email === sample} onClick={() => setEmail(sample)}>
+                {sample}
+              </button>
+            ))}
+          </div>
         )}
       </form>
     </section>
@@ -123,17 +136,18 @@ function ManagerEntry() {
   }
 
   return (
-    <section className="card">
-      <h2>I run a restaurant</h2>
+    <section className="panel">
+      <h2>Restaurant manager</h2>
       <ErrorPanel error={list.error} />
-      <Loading loading={list.loading}>
-        {list.data?.items.length === 0 && <Empty>No restaurants yet. Onboard yours below.</Empty>}
+      <Loading loading={list.loading} hasData={!!list.data}>
+        {list.data?.items.length === 0 && <Empty>No restaurants yet. Add yours below.</Empty>}
         <ul className="pick-list">
           {list.data?.items.map(r => (
             <li key={r.id}>
               <button className="row-button" onClick={() => manage(r)}>
                 <span>
-                  <strong>{r.name}</strong> <span className="muted">{r.city}</span>
+                  <strong>{r.name}</strong>
+                  <span className="hint">{r.city}</span>
                 </span>
                 <OpenBadge isOpen={r.isOpen} />
               </button>
@@ -143,11 +157,11 @@ function ManagerEntry() {
         <Pager result={list.data} onPage={setPage} />
       </Loading>
 
-      <h3>Onboard a new restaurant (US-01)</h3>
+      <h3>Add a new restaurant</h3>
       <form onSubmit={onboard} className="inline-form">
-        <input placeholder="Name" value={name} onChange={e => setName(e.target.value)} required maxLength={100} />
-        <input placeholder="City" value={city} onChange={e => setCity(e.target.value)} required maxLength={100} />
-        <button className="primary">Onboard</button>
+        <input aria-label="Restaurant name" placeholder="Name" value={name} onChange={e => setName(e.target.value)} required maxLength={100} />
+        <input aria-label="City" placeholder="City" value={city} onChange={e => setCity(e.target.value)} required maxLength={100} />
+        <button>Add</button>
       </form>
       <ErrorPanel error={error} />
     </section>

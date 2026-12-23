@@ -20,6 +20,7 @@ export default function OrderHistoryPage() {
       <h1>My orders</h1>
       <div className="filters">
         <select
+          aria-label="Status"
           value={status ?? ''}
           onChange={e => {
             setStatus((e.target.value || undefined) as OrderStatus | undefined)
@@ -35,19 +36,19 @@ export default function OrderHistoryPage() {
         </select>
       </div>
       <ErrorPanel error={history.error} />
-      <Loading loading={history.loading}>
+      <Loading loading={history.loading} hasData={!!history.data}>
         {history.data?.items.length === 0 && (
           <Empty>
-            No orders here yet. <Link to="/restaurants">Order something →</Link>
+            {status ? 'No orders with this status.' : 'No orders yet.'} <Link to="/restaurants">Find a restaurant</Link>
           </Empty>
         )}
         {!!history.data?.items.length && (
-          <table className="table clickable">
+          <table className="table">
             <thead>
               <tr>
                 <th>Placed</th>
                 <th>Restaurant</th>
-                <th>Dishes</th>
+                <th className="num">Dishes</th>
                 <th className="num">Total</th>
                 <th>Status</th>
               </tr>
@@ -56,12 +57,12 @@ export default function OrderHistoryPage() {
               {history.data.items.map(o => (
                 <tr key={o.id}>
                   <td>
-                    <Link to={`/orders/${o.id}`}>{when(o.placedAt)}</Link>
+                    <Link to={`/orders/${o.id}`} aria-label={`${when(o.placedAt)}, ${o.restaurantName}, ${money(o.total)}`}>{when(o.placedAt)}</Link>
                   </td>
-                  <td>{o.restaurantName}</td>
-                  <td>{o.dishCount}</td>
-                  <td className="num">{money(o.total)}</td>
-                  <td>
+                  <td data-label="Restaurant">{o.restaurantName}</td>
+                  <td className="num" data-label="Dishes">{o.dishCount}</td>
+                  <td className="num" data-label="Total">{money(o.total)}</td>
+                  <td data-label="Status">
                     <StatusBadge status={o.status} />
                   </td>
                 </tr>

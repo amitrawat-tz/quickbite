@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { dishes, nextStatus, orders, restaurants } from '../api/quickbite'
 import { dishCategories, orderStatuses, type Dish, type DishCategory, type DishInput, type OrderStatus, type SortDirection } from '../api/types'
 import { Empty, ErrorPanel, Loading, OpenBadge, Pager, StatusBadge, VegMark } from '../components/common'
-import { categoryLabel, money, statusLabel, when } from '../format'
+import { Icon } from '../components/Icon'
+import { categoryLabel, day, money, statusLabel, when } from '../format'
 import { useApi } from '../hooks/useApi'
 import { useSession } from '../state/session'
 
@@ -34,8 +35,8 @@ export default function ManagePage() {
         <div className="page-head">
           <div>
             <h1>{details.data.name}</h1>
-            <p className="muted">
-              {details.data.city} · {details.data.availableDishCount} dishes on sale · joined {when(details.data.joinedAt)}
+            <p>
+              {details.data.city} · {details.data.availableDishCount} dishes on sale · joined {day(details.data.joinedAt)}
             </p>
           </div>
           <div className="actions">
@@ -45,11 +46,11 @@ export default function ManagePage() {
         </div>
       )}
       <ErrorPanel error={error} />
-      <div className="tabs">
-        <button className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>
+      <div className="segmented" role="group" aria-label="Section">
+        <button aria-pressed={tab === 'orders'} onClick={() => setTab('orders')}>
           Incoming orders
         </button>
-        <button className={tab === 'menu' ? 'active' : ''} onClick={() => setTab('menu')}>
+        <button aria-pressed={tab === 'menu'} onClick={() => setTab('menu')}>
           Menu
         </button>
       </div>
@@ -63,31 +64,41 @@ function IncomingOrders({ restaurantId }: { restaurantId: string }) {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
   const [page, setPage] = useState(1)
   const [error, setError] = useState<unknown>()
+  const [moving, setMoving] = useState<string | null>(null)
+  const [moved, setMoved] = useState<{ customerName: string; status: OrderStatus } | null>(null)
   const list = useApi(
     () => restaurants.orders(restaurantId, { status, sortDirection, page, pageSize: 10 }),
     [restaurantId, status, sortDirection, page],
   )
 
-  const advance = async (orderId: string, next: OrderStatus) => {
+  const advance = async (orderId: string, customerName: string, next: OrderStatus) => {
     setError(undefined)
+    setMoving(orderId)
     try {
       await orders.setStatus(orderId, next)
-      list.reload()
+      setMoved({ customerName, status: next })
     } catch (reason) {
+      setMoved(null)
       setError(reason)
+    } finally {
+      setMoving(null)
       list.reload()
     }
+  }
+
+  const show = (next: OrderStatus | undefined) => {
+    setStatus(next)
+    setPage(1)
+    setMoved(null)
   }
 
   return (
     <>
       <div className="filters">
         <select
+          aria-label="Status"
           value={status ?? ''}
-          onChange={e => {
-            setStatus((e.target.value || undefined) as OrderStatus | undefined)
-            setPage(1)
-          }}
+          onChange={e => show((e.target.value || undefined) as OrderStatus | undefined)}
         >
           <option value="">All statuses</option>
           {orderStatuses.map(s => (
@@ -96,14 +107,24 @@ function IncomingOrders({ restaurantId }: { restaurantId: string }) {
             </option>
           ))}
         </select>
-        <select value={sortDirection} onChange={e => setSortDirection(e.target.value as SortDirection)}>
-          <option value="asc">Oldest first (kitchen queue)</option>
+        <select aria-label="Sort by" value={sortDirection} onChange={e => setSortDirection(e.target.value as SortDirection)}>
+          <option value="asc">Oldest first</option>
           <option value="desc">Newest first</option>
         </select>
-        <button onClick={list.reload}>Refresh</button>
+        <button onClick={list.reload}>
+          <Icon name="refresh" size={18} /> Refresh
+        </button>
       </div>
       <ErrorPanel error={error ?? list.error} />
-      <Loading loading={list.loading && !list.data}>
+      {moved && (
+        <div className="notice with-action" role="status">
+          <span>
+            {moved.customerName}'s order is now {statusLabel(moved.status).toLowerCase()}.
+          </span>
+          {status && <button onClick={() => show(moved.status)}>Show {statusLabel(moved.status).toLowerCase()} orders</button>}
+        </div>
+      )}
+      <Loading loading={list.loading} hasData={!!list.data}>
         {list.data?.items.length === 0 && <Empty>No orders with this status.</Empty>}
         {!!list.data?.items.length && (
           <table className="table">
@@ -111,10 +132,10 @@ function IncomingOrders({ restaurantId }: { restaurantId: string }) {
               <tr>
                 <th>Placed</th>
                 <th>Customer</th>
-                <th>Dishes</th>
+                <th className="num">Dishes</th>
                 <th className="num">Total</th>
                 <th>Status</th>
-                <th />
+                <th className="num">Next step</th>
               </tr>
             </thead>
             <tbody>
@@ -125,16 +146,21 @@ function IncomingOrders({ restaurantId }: { restaurantId: string }) {
                     <td>
                       <Link to={`/orders/${o.id}`}>{when(o.placedAt)}</Link>
                     </td>
-                    <td>{o.customerName}</td>
-                    <td>{o.dishCount}</td>
-                    <td className="num">{money(o.total)}</td>
-                    <td>
+                    <td data-label="Customer">{o.customerName}</td>
+                    <td className="num" data-label="Dishes">{o.dishCount}</td>
+                    <td className="num" data-label="Total">{money(o.total)}</td>
+                    <td data-label="Status">
                       <StatusBadge status={o.status} />
                     </td>
                     <td className="num">
                       {next && (
-                        <button className="primary small" onClick={() => advance(o.id, next)}>
-                          → {statusLabel(next)}
+                        <button
+                          className="primary"
+                          disabled={moving === o.id}
+                          aria-label={`Move to ${statusLabel(next).toLowerCase()}: ${o.customerName}, ${when(o.placedAt)}`}
+                          onClick={() => advance(o.id, o.customerName, next)}
+                        >
+                          Move to {statusLabel(next).toLowerCase()}
                         </button>
                       )}
                     </td>
@@ -177,60 +203,69 @@ function MenuEditor({ restaurantId, onChanged }: { restaurantId: string; onChang
     <>
       <div className="filters">
         <button className="primary" onClick={() => setEditing('new')}>
-          + Add a dish
+          <Icon name="plus" size={18} /> Add a dish
         </button>
       </div>
-      {editing && (
-        <DishForm
-          restaurantId={restaurantId}
-          dish={editing === 'new' ? null : editing}
-          onDone={saved => {
-            setEditing(null)
-            if (saved) refresh()
-          }}
-        />
-      )}
-      <ErrorPanel error={error ?? menu.error} />
-      <Loading loading={menu.loading && !menu.data}>
-        {menu.data?.items.length === 0 && <Empty>No dishes yet. Add the first one.</Empty>}
-        {!!menu.data?.items.length && (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Dish</th>
-                <th>Category</th>
-                <th className="num">Price</th>
-                <th>On sale</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {menu.data.items.map(dish => (
-                <tr key={dish.id} className={dish.isAvailable ? '' : 'unavailable'}>
-                  <td>
-                    {dish.isVegetarian && <VegMark />} {dish.name}
-                    {dish.description && <div className="muted small">{dish.description}</div>}
-                  </td>
-                  <td>{categoryLabel(dish.category)}</td>
-                  <td className="num">{money(dish.price)}</td>
-                  <td>
-                    <label className="check">
-                      <input type="checkbox" checked={dish.isAvailable} onChange={() => toggleAvailable(dish)} />
-                      {dish.isAvailable ? 'Yes' : 'Sold out'}
-                    </label>
-                  </td>
-                  <td className="num">
-                    <button className="link" onClick={() => setEditing(dish)}>
-                      Edit
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className={editing ? 'with-form' : ''}>
+        {editing && (
+          <DishForm
+            // A new form for each dish, so one dish's values are never saved over another's.
+            key={editing === 'new' ? 'new' : editing.id}
+            restaurantId={restaurantId}
+            dish={editing === 'new' ? null : editing}
+            onDone={saved => {
+              setEditing(null)
+              if (saved) refresh()
+            }}
+          />
         )}
-        <Pager result={menu.data} onPage={setPage} />
-      </Loading>
+        <div>
+          <ErrorPanel error={error ?? menu.error} />
+          <Loading loading={menu.loading} hasData={!!menu.data}>
+            {menu.data?.items.length === 0 && <Empty>No dishes yet. Add the first one.</Empty>}
+            {!!menu.data?.items.length && (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Dish</th>
+                    <th>Category</th>
+                    <th className="num">Price</th>
+                    <th>On sale</th>
+                    <th>
+                      <span className="visually-hidden">Edit</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {menu.data.items.map(dish => (
+                    <tr key={dish.id} className={dish.isAvailable ? '' : 'unavailable'}>
+                      <td>
+                        <VegMark vegetarian={dish.isVegetarian} />
+                        {dish.name}
+                        {dish.description && <div className="hint">{dish.description}</div>}
+                      </td>
+                      <td data-label="Category">{categoryLabel(dish.category)}</td>
+                      <td className="num" data-label="Price">{money(dish.price)}</td>
+                      <td data-label="On sale">
+                        <label className="check">
+                          <input type="checkbox" aria-label={`${dish.name} on sale`} checked={dish.isAvailable} onChange={() => toggleAvailable(dish)} />
+                          {dish.isAvailable ? 'Yes' : 'Sold out'}
+                        </label>
+                      </td>
+                      <td className="num">
+                        <button className="link" onClick={() => setEditing(dish)} aria-label={`Edit ${dish.name}`}>
+                          Edit
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <Pager result={menu.data} onPage={setPage} />
+          </Loading>
+        </div>
+      </div>
     </>
   )
 }
@@ -258,12 +293,12 @@ function DishForm({ restaurantId, dish, onDone }: { restaurantId: string; dish: 
   }
 
   return (
-    <form className="card stack" onSubmit={submit}>
-      <h3>{dish ? `Edit ${dish.name} (US-06)` : 'Add a dish (US-05)'}</h3>
+    <form className="panel stack" onSubmit={submit}>
+      <h2>{dish ? `Edit ${dish.name}` : 'Add a dish'}</h2>
       <div className="form-grid">
         <label>
           Name
-          <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required maxLength={100} />
+          <input autoFocus value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required maxLength={100} />
         </label>
         <label>
           Price (₹)
@@ -281,14 +316,14 @@ function DishForm({ restaurantId, dish, onDone }: { restaurantId: string; dish: 
         </label>
         <label className="check">
           <input type="checkbox" checked={form.isVegetarian} onChange={e => setForm({ ...form, isVegetarian: e.target.checked })} />
-          Vegetarian (US-15)
+          Vegetarian
         </label>
       </div>
       <label>
         Description (optional)
         <textarea value={form.description ?? ''} onChange={e => setForm({ ...form, description: e.target.value })} maxLength={500} rows={2} />
       </label>
-      {dish && <p className="muted small">A new price applies to new orders only: past orders keep the price they were placed at.</p>}
+      {dish && <p className="hint">A new price applies to new orders only: past orders keep the price they were placed at.</p>}
       <ErrorPanel error={error} />
       <div className="actions">
         <button type="button" className="link" onClick={() => onDone(false)}>

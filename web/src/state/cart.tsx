@@ -35,7 +35,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add = useCallback(
     (dish: Dish, restaurantName: string): string | null => {
       if (cart && cart.restaurantId !== dish.restaurantId) {
-        return `Your cart has dishes from ${cart.restaurantName}. An order comes from one restaurant: empty the cart first.`
+        return `Your cart has dishes from ${cart.restaurantName}. An order can only come from one restaurant.`
       }
       const existing = cart?.lines.find(line => line.dish.id === dish.id)
       if (existing && existing.quantity >= maxQuantity) return `At most ${maxQuantity} of one dish.`

@@ -35,8 +35,9 @@ src/
   api/          types.ts (API shapes), client.ts (fetch + problem details), quickbite.ts (one function per endpoint)
   state/        session (who you are) and cart (one restaurant, at most 20 dishes, 1–10 of each)
   hooks/        useApi: load data, reload on filter change, ignore stale answers
-  components/   badges, error panel, pager
+  components/   badges, error panel, pager, icons, cart panel
   pages/        one file per screen
+  index.css     colours, type and layout (Figtree is bundled in assets/fonts)
 ```
 
 ## Checks

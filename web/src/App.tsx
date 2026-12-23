@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { CartProvider, useCart } from './state/cart'
 import { SessionProvider, useSession } from './state/session'
 import WelcomePage from './pages/WelcomePage'
@@ -41,7 +42,25 @@ function RequireRole({ role }: { role: 'customer' | 'manager' }) {
   return session?.role === role ? <Outlet /> : <Navigate to="/" replace />
 }
 
+const titles: Record<string, string> = { restaurants: 'Restaurants', cart: 'Cart', orders: 'Orders', manage: 'Manage' }
+
+/** What a full page load would do: name the page, start at the top, and move keyboard focus to the new content. */
+function usePageChange() {
+  const { pathname } = useLocation()
+  const isBackOrForward = useNavigationType() === 'POP'
+  const previous = useRef(pathname)
+  useEffect(() => {
+    const title = titles[pathname.split('/')[1]]
+    document.title = title ? `${title} · QuickBite` : 'QuickBite'
+    if (previous.current === pathname) return
+    previous.current = pathname
+    if (!isBackOrForward) window.scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [pathname, isBackOrForward])
+}
+
 function Layout() {
+  usePageChange()
   const { session, signOut } = useSession()
   const { itemCount, clear } = useCart()
   const navigate = useNavigate()
@@ -54,34 +73,40 @@ function Layout() {
 
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <header className="topbar">
-        <NavLink to="/" className="brand">
-          QuickBite
-        </NavLink>
-        {session?.role === 'customer' && (
-          <nav>
-            <NavLink to="/restaurants">Restaurants</NavLink>
-            <NavLink to="/orders" end>
-              My orders
-            </NavLink>
-            <NavLink to="/cart">Cart{itemCount > 0 && <span className="count">{itemCount}</span>}</NavLink>
-          </nav>
-        )}
-        {session?.role === 'manager' && (
-          <nav>
-            <NavLink to="/manage">Manage {session.restaurant.name}</NavLink>
-          </nav>
-        )}
-        {session && (
-          <div className="who">
-            <span>{session.role === 'customer' ? session.customer.fullName : 'Restaurant manager'}</span>
-            <button className="link" onClick={leave}>
-              Switch user
-            </button>
-          </div>
-        )}
+        <div className="topbar-in">
+          <NavLink to="/" className="brand">
+            QuickBite
+          </NavLink>
+          {session?.role === 'customer' && (
+            <nav aria-label="Main">
+              <NavLink to="/restaurants">Restaurants</NavLink>
+              <NavLink to="/orders">My orders</NavLink>
+              <NavLink to="/cart">
+                Cart
+                {itemCount > 0 && <span className="count">{itemCount}</span>}
+              </NavLink>
+            </nav>
+          )}
+          {session?.role === 'manager' && (
+            <nav aria-label="Main">
+              <NavLink to="/manage">{session.restaurant.name}</NavLink>
+            </nav>
+          )}
+          {session && (
+            <div className="who">
+              <span>{session.role === 'customer' ? session.customer.fullName : 'Restaurant manager'}</span>
+              <button className="link" onClick={leave}>
+                Switch user
+              </button>
+            </div>
+          )}
+        </div>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
     </>

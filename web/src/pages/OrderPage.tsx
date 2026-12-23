@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { nextStatus, orders } from '../api/quickbite'
 import type { OrderStatus } from '../api/types'
 import { ErrorPanel, Loading, StatusBadge } from '../components/common'
+import { Icon } from '../components/Icon'
 import { money, statusLabel, when } from '../format'
 import { useApi } from '../hooks/useApi'
 import { useSession } from '../state/session'
@@ -19,15 +20,19 @@ export default function OrderPage() {
   const [actionError, setActionError] = useState<unknown>()
   const [reason, setReason] = useState('')
   const [cancelling, setCancelling] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const run = async (action: () => Promise<unknown>) => {
     setActionError(undefined)
+    setBusy(true)
     try {
       await action()
       setCancelling(false)
       order.reload()
     } catch (reasonForFailure) {
       setActionError(reasonForFailure)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -42,19 +47,19 @@ export default function OrderPage() {
   const next = o ? nextStatus(o.status) : null
 
   return (
-    <>
+    <div className="order">
       <Link to={isManager ? '/manage' : '/orders'} className="back">
-        ← {isManager ? 'Incoming orders' : 'My orders'}
+        <Icon name="back" size={18} /> {isManager ? 'Incoming orders' : 'My orders'}
       </Link>
       <ErrorPanel error={order.error} />
-      <Loading loading={order.loading && !o}>
+      <Loading loading={order.loading} hasData={!!o}>
         {o && (
           <>
-            {justPlaced && o.status === 'Placed' && <div className="notice success">Order placed. {o.restaurantName} has it now.</div>}
+            {justPlaced && o.status === 'Placed' && <div className="notice" role="status">Order placed. {o.restaurantName} has it now.</div>}
             <div className="page-head">
               <div>
                 <h1>Order from {o.restaurantName}</h1>
-                <p className="muted">
+                <p>
                   For {o.customerName} · placed {when(o.placedAt)} · last change {when(o.statusChangedAt)}
                 </p>
               </div>
@@ -64,24 +69,29 @@ export default function OrderPage() {
             {o.status === 'Cancelled' ? (
               <div className="notice">
                 Cancelled{o.cancelledAt ? ` on ${when(o.cancelledAt)}` : ''}.{' '}
-                {o.cancellationReason ? <>Reason: “{o.cancellationReason}”</> : 'No reason was recorded (cancelled before Sprint 2).'}
+                {o.cancellationReason ? <>Reason: “{o.cancellationReason}”</> : 'No reason was recorded.'}
               </div>
             ) : (
-              <ol className="progress">
+              <ol className="progress" aria-label="Order progress">
                 {steps.map((step, index) => (
-                  <li key={step} className={index <= steps.indexOf(o.status) ? 'done' : ''}>
+                  <li
+                    key={step}
+                    className={index <= steps.indexOf(o.status) ? 'done' : ''}
+                    aria-current={step === o.status ? 'step' : undefined}
+                  >
+                    <span className="dot">{index <= steps.indexOf(o.status) && <Icon name="check" size={16} />}</span>
                     {statusLabel(step)}
                   </li>
                 ))}
               </ol>
             )}
 
-            <table className="table">
+            <table className="table receipt">
               <thead>
                 <tr>
                   <th>Dish</th>
-                  <th>Price when ordered</th>
-                  <th>Quantity</th>
+                  <th className="num">Price when ordered</th>
+                  <th className="num">Quantity</th>
                   <th className="num">Line total</th>
                 </tr>
               </thead>
@@ -89,9 +99,9 @@ export default function OrderPage() {
                 {o.lines.map(line => (
                   <tr key={line.dishId}>
                     <td>{line.dishName}</td>
-                    <td>{money(line.unitPrice)}</td>
-                    <td>{line.quantity}</td>
-                    <td className="num">{money(line.lineTotal)}</td>
+                    <td className="num" data-label="Price when ordered">{money(line.unitPrice)}</td>
+                    <td className="num" data-label="Quantity">{line.quantity}</td>
+                    <td className="num" data-label="Line total">{money(line.lineTotal)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -114,34 +124,34 @@ export default function OrderPage() {
             <ErrorPanel error={actionError} />
             <div className="actions">
               {isManager && next && (
-                <button className="primary" onClick={() => run(() => orders.setStatus(orderId, next))}>
-                  Move to “{statusLabel(next)}”
+                <button className="primary" disabled={busy} onClick={() => run(() => orders.setStatus(orderId, next))}>
+                  Move to {statusLabel(next).toLowerCase()}
                 </button>
               )}
               {isCustomer && o.status === 'Placed' && !cancelling && (
                 <button onClick={() => setCancelling(true)}>Cancel order</button>
               )}
               {isCustomer && o.status !== 'Placed' && o.status !== 'Cancelled' && (
-                <p className="muted small">The restaurant has started on this order, so it can't be cancelled any more.</p>
+                <p className="hint">The restaurant has started on this order, so it can't be cancelled any more.</p>
               )}
             </div>
             {cancelling && (
-              <form className="card stack" onSubmit={cancel}>
+              <form className="panel stack" onSubmit={cancel}>
                 <label>
-                  Why are you cancelling? (US-16)
-                  <textarea value={reason} onChange={e => setReason(e.target.value)} maxLength={250} rows={2} placeholder="e.g. Ordered by mistake" />
+                  Why are you cancelling?
+                  <textarea autoFocus value={reason} onChange={e => setReason(e.target.value)} maxLength={250} rows={2} placeholder="e.g. Ordered by mistake" />
                 </label>
                 <div className="actions">
                   <button type="button" className="link" onClick={() => setCancelling(false)}>
                     Keep the order
                   </button>
-                  <button className="danger">Cancel order</button>
+                  <button className="danger" disabled={busy}>Cancel order</button>
                 </div>
               </form>
             )}
           </>
         )}
       </Loading>
-    </>
+    </div>
   )
 }
