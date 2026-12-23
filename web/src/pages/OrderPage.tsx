@@ -50,7 +50,7 @@ export default function OrderPage() {
       <Loading loading={order.loading && !o}>
         {o && (
           <>
-            {justPlaced && <div className="notice success">Order placed. {o.restaurantName} has it now.</div>}
+            {justPlaced && o.status === 'Placed' && <div className="notice success">Order placed. {o.restaurantName} has it now.</div>}
             <div className="page-head">
               <div>
                 <h1>Order from {o.restaurantName}</h1>
