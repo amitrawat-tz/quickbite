@@ -347,6 +347,38 @@ Content-Type: application/json
   "items": []
 }
 
+### US-10 More than 20 different dishes (400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{createRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "00000000-0000-0000-0000-000000000101", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000102", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000103", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000104", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000105", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000106", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000107", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000108", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000109", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000110", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000111", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000112", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000113", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000114", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000115", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000116", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000117", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000118", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000119", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000120", "quantity": 1 },
+    { "dishId": "00000000-0000-0000-0000-000000000121", "quantity": 1 }
+  ]
+}
+
 ### US-10 Unknown customer (404)
 POST {{baseUrl}}/api/orders
 Content-Type: application/json
@@ -395,6 +427,34 @@ Content-Type: application/json
   "city": "Chennai"
 }
 
+### US-04 Open the second restaurant for the next request (200)
+PUT {{baseUrl}}/api/restaurants/{{closedRestaurant.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "isOpen": true
+}
+
+### US-10 A dish from a different restaurant; it is named in the response (422)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{signUp.response.body.$.id}}",
+  "restaurantId": "{{closedRestaurant.response.body.$.id}}",
+  "items": [
+    { "dishId": "{{addDish.response.body.$.id}}", "quantity": 1 }
+  ]
+}
+
+### US-04 Close it again (200)
+PUT {{baseUrl}}/api/restaurants/{{closedRestaurant.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "isOpen": false
+}
+
 ### US-10 Order from a closed restaurant (422)
 POST {{baseUrl}}/api/orders
 Content-Type: application/json
@@ -408,6 +468,19 @@ Content-Type: application/json
 }
 
 ### US-11 View the first order with its lines and amounts (200)
+GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
+
+### US-06 Change the dish's name and price after it was ordered (200)
+PUT {{baseUrl}}/api/restaurants/{{createRestaurant.response.body.$.id}}/dishes/{{addDish.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Ghee Roast Dosa Special",
+  "price": 180,
+  "category": "MainCourse"
+}
+
+### US-06 The placed order still shows the old name and 150.00 (200)
 GET {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}
 
 ### US-11 Unknown order (404)
@@ -512,6 +585,14 @@ Content-Type: application/json
   "reason": "   "
 }
 
+### US-16 Reason longer than 250 characters (400)
+POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long. This reason is too long."
+}
+
 ### US-14 Cancel the first order while it is still Placed (200)
 POST {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
 Content-Type: application/json
@@ -529,6 +610,14 @@ Content-Type: application/json
 
 {
   "reason": "Changed my mind"
+}
+
+### US-13 A cancelled order cannot move forward (409)
+PUT {{baseUrl}}/api/orders/{{placeOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
 }
 
 ### US-14 Unknown order (404)

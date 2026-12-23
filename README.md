@@ -2,7 +2,10 @@
 
 A backend API for a food-ordering platform. Restaurants publish menus, customers browse them and place
 orders, and restaurants move each order through its lifecycle. Built with .NET 10, ASP.NET Core, EF Core 10
-and PostgreSQL 17. A small React web app in [`web/`](web/README.md) uses the API.
+and PostgreSQL 17. All 16 user stories (US-01 to US-16) are implemented.
+
+The brief puts a user interface out of scope. The small React web app in [`web/`](web/README.md) is an optional
+extra for the demo; the API, its tests and the `.http` file do not depend on it.
 
 ## Prerequisites
 
@@ -48,6 +51,28 @@ assumes the defaults.
 including the failure cases. Open it in Visual Studio, or in VS Code with the REST Client extension, and run
 the requests from top to bottom: later requests reuse ids captured from earlier responses. Set `@baseUrl`
 to port 8080 if the API runs in Docker.
+
+### Endpoints
+
+| Story | Request |
+| --- | --- |
+| US-01 Onboard a restaurant | `POST /api/restaurants` |
+| US-02 Browse restaurants | `GET /api/restaurants` |
+| US-03 View a restaurant | `GET /api/restaurants/{restaurantId}` |
+| US-04 Open or close a restaurant | `PUT /api/restaurants/{restaurantId}/status` |
+| US-05, US-15 Add a dish | `POST /api/restaurants/{restaurantId}/dishes` |
+| US-06, US-15 Edit a dish | `PUT /api/restaurants/{restaurantId}/dishes/{dishId}` |
+| US-07 Take a dish off sale | `PUT /api/restaurants/{restaurantId}/dishes/{dishId}/availability` |
+| US-08, US-15 Browse a menu | `GET /api/restaurants/{restaurantId}/dishes` |
+| US-09 Sign up | `POST /api/customers` |
+| US-10 Place an order | `POST /api/orders` |
+| US-11, US-16 View an order | `GET /api/orders/{orderId}` |
+| US-12 Order history | `GET /api/customers/{customerId}/orders` |
+| US-13 Move an order forward | `PUT /api/orders/{orderId}/status` |
+| US-14, US-16 Cancel an order | `POST /api/orders/{orderId}/cancel` |
+
+Beyond the stories: `GET` one dish, `GET` one customer, `GET /api/customers` (find customers by name or email),
+`GET /api/restaurants/{restaurantId}/orders` (a restaurant's incoming orders) and `GET /health`.
 
 ## Run the tests
 
@@ -162,7 +187,7 @@ Controllers have no try/catch. Validation failures and domain exceptions bubble 
 | Status | When | Example |
 | --- | --- | --- |
 | 400 | The request itself is wrong; this can be told from the request alone. | Missing name, price of 0, unknown sort field, cancelling without a reason |
-| 404 | A resource in the route does not exist. | Unknown restaurant id, a dish under another restaurant |
+| 404 | The restaurant, dish, customer or order asked for does not exist. When placing an order, this covers the customer and restaurant ids in the body; an unknown dish there is a 422 with the other problem dishes. | Unknown restaurant id, editing a dish under another restaurant |
 | 409 | The request conflicts with the current state. | An email that is already registered, cancelling an order that is already being prepared, skipping a status |
 | 422 | The request is well formed, but a business rule blocks it once data is looked up. | Ordering from a closed restaurant, or a dish that is unavailable |
 | 500 | Anything unexpected. The details are logged, not returned. | |

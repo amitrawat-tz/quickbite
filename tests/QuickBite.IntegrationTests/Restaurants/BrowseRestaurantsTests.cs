@@ -101,6 +101,15 @@ public class BrowseRestaurantsTests(ApiFixture fixture) : IntegrationTest(fixtur
     }
 
     [Fact]
+    public async Task Browse_LargestPageNumber_ReturnsEmptyItemsWithTotals()
+    {
+        var page = await BrowseAsync($"?page={int.MaxValue}&pageSize=20");
+
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(5);
+    }
+
+    [Fact]
     public async Task Browse_PagePastTheEnd_ReturnsEmptyItemsWithTotals()
     {
         var page = await BrowseAsync("?page=9&pageSize=2");

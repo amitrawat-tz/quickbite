@@ -16,10 +16,12 @@ public static class QueryableExtensions
     {
         var totalCount = await query.CountAsync(cancellationToken);
 
-        var items = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
+        // long, because a very large page number would overflow int and give PostgreSQL a negative offset.
+        var offset = (long)(page - 1) * pageSize;
+
+        IReadOnlyList<T> items = offset >= totalCount
+            ? []
+            : await query.Skip((int)offset).Take(pageSize).ToListAsync(cancellationToken);
 
         return new PagedResult<T>(items, page, pageSize, totalCount);
     }
