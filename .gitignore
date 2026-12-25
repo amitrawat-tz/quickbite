@@ -486,3 +486,9 @@ coverage/
 
 # The assignment brief stays local: it is training material, not part of the project.
 docs/*.docx
+
+# Local AI tooling: agent skills and design notes. Not part of the project.
+.agents/
+.claude/
+.impeccable/
+skills-lock.json
