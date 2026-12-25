@@ -6,6 +6,10 @@
 //
 // The HTML report ends up in coverage/report/index.html.
 
+// This script is only ever run, never published. Turning native AOT off (the default for single-file scripts)
+// keeps its compiler package, and any security advisory against it, out of the restore.
+#:property PublishAot=false
+
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
