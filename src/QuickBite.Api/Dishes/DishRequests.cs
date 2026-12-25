@@ -3,11 +3,17 @@ using QuickBite.Application.Common.Paging;
 namespace QuickBite.Api.Dishes;
 
 /// <param name="Name">Required, at most 100 characters.</param>
-/// <param name="Description">Optional, at most 500 characters.</param>
 /// <param name="Price">In rupees: greater than 0 and at most 10000. Rounded to two decimals.</param>
 /// <param name="Category">Starter, MainCourse, Dessert or Beverage.</param>
+/// <param name="Description">Optional, at most 500 characters.</param>
 /// <param name="IsVegetarian">Optional. Left out: not vegetarian when adding, unchanged when editing.</param>
-public sealed record DishRequest(string? Name, string? Description, decimal? Price, string? Category, bool? IsVegetarian);
+// The defaults are what mark the last two fields as optional in the OpenAPI document.
+public sealed record DishRequest(
+    string? Name,
+    decimal? Price,
+    string? Category,
+    string? Description = null,
+    bool? IsVegetarian = null);
 
 public sealed record SetDishAvailabilityRequest(bool? IsAvailable);
 

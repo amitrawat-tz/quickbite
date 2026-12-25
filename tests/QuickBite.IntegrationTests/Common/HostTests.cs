@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
 using QuickBite.IntegrationTests.Support;
@@ -33,6 +34,18 @@ public class HostTests(ApiFixture fixture) : IntegrationTest(fixture)
         var document = await Client.GetStringAsync("/openapi/v1.json", Ct);
 
         document.ShouldContain("Onboard a restaurant (US-01). It starts closed.");
+    }
+
+    [Fact]
+    public async Task OpenApiDocument_DishRequest_RequiresOnlyTheMandatoryFields()
+    {
+        using var document = JsonDocument.Parse(await Client.GetStringAsync("/openapi/v1.json", Ct));
+
+        var required = document.RootElement
+            .GetProperty("components").GetProperty("schemas").GetProperty("DishRequest").GetProperty("required")
+            .EnumerateArray().Select(field => field.GetString());
+
+        required.ShouldBe(["name", "price", "category"], ignoreOrder: true);
     }
 
     [Fact]
