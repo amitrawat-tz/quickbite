@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T04:49:31.693Z",
+  "title": "Design System: QuickBite",
+  "extensions": {
+    "colorMeta": {
+      "cocoa": {
+        "role": "primary",
+        "displayName": "Cocoa",
+        "canonical": "#6f5849",
+        "source": "owner",
+        "tonalRamp": [
+          "#110904",
+          "#322218",
+          "#554031",
+          "#755e4f",
+          "#998071",
+          "#baa294",
+          "#d9c6ba",
+          "#f7ece5"
+        ]
+      },
+      "cocoa-dark": {
+        "role": "primary",
+        "displayName": "Dark cocoa",
+        "canonical": "#57443a",
+        "source": "added",
+        "tonalRamp": [
+          "#110906",
+          "#31231c",
+          "#534036",
+          "#725e54",
+          "#968176",
+          "#b7a399",
+          "#d7c7be",
+          "#f6ece7"
+        ]
+      },
+      "taupe": {
+        "role": "neutral",
+        "displayName": "Taupe",
+        "canonical": "#a78b71",
+        "source": "owner",
+        "tonalRamp": [
+          "#120902",
+          "#342210",
+          "#583f27",
+          "#785d45",
+          "#9c8067",
+          "#bca28b",
+          "#dbc6b3",
+          "#f8ece1"
+        ]
+      },
+      "honey": {
+        "role": "secondary",
+        "displayName": "Honey",
+        "canonical": "#e5bf89",
+        "source": "owner",
+        "tonalRamp": [
+          "#130900",
+          "#362201",
+          "#5d3e02",
+          "#7e5c27",
+          "#a37f4b",
+          "#c3a272",
+          "#e1c6a1",
+          "#fcecd7"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f6ebce",
+        "source": "owner",
+        "tonalRamp": [
+          "#0e0b03",
+          "#2d2614",
+          "#4d442c",
+          "#6c6349",
+          "#90856b",
+          "#b0a78f",
+          "#d2cab6",
+          "#f3eee3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#2e231c",
+        "source": "added",
+        "tonalRamp": [
+          "#0f0a07",
+          "#2d241f",
+          "#4e423b",
+          "#6d6058",
+          "#91837b",
+          "#b2a59d",
+          "#d3c8c2",
+          "#f3ede9"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e8dcc3",
+        "source": "added",
+        "tonalRamp": [
+          "#0f0b04",
+          "#2d2516",
+          "#4e442f",
+          "#6d624c",
+          "#90856e",
+          "#b1a791",
+          "#d2cab9",
+          "#f3eee4"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card white",
+        "canonical": "#ffffff",
+        "source": "added",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#636363",
+          "#868686",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "#1f6b3b",
+        "source": "added",
+        "tonalRamp": [
+          "#001004",
+          "#003014",
+          "#015427",
+          "#2a7443",
+          "#509865",
+          "#79b98a",
+          "#a7d9b3",
+          "#daf7e1"
+        ]
+      },
+      "ok-bg": {
+        "role": "status",
+        "displayName": "Success background",
+        "canonical": "#e2f0e2",
+        "source": "added",
+        "tonalRamp": [
+          "#080d08",
+          "#212921",
+          "#3d493d",
+          "#5b675b",
+          "#7e8a7e",
+          "#a0aca0",
+          "#c4cec4",
+          "#ebf0eb"
+        ]
+      },
+      "bad": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "#a3271f",
+        "source": "added",
+        "tonalRamp": [
+          "#1f0000",
+          "#4f0101",
+          "#860003",
+          "#ac3127",
+          "#d6584b",
+          "#f58172",
+          "#feb5aa",
+          "#ffe9e5"
+        ]
+      },
+      "bad-bg": {
+        "role": "status",
+        "displayName": "Error background",
+        "canonical": "#fbe6e1",
+        "source": "added",
+        "tonalRamp": [
+          "#100908",
+          "#2f2320",
+          "#51413d",
+          "#705f5a",
+          "#94817d",
+          "#b5a39f",
+          "#d5c7c3",
+          "#f5ecea"
+        ]
+      },
+      "bad-dark": {
+        "role": "status",
+        "displayName": "Danger hover",
+        "canonical": "#83201a",
+        "source": "added",
+        "tonalRamp": [
+          "#1f0000",
+          "#4f0202",
+          "#7e1a15",
+          "#a23e34",
+          "#cb6256",
+          "#ea897c",
+          "#feb5ab",
+          "#fee9e6"
+        ]
+      },
+      "error-text": {
+        "role": "status",
+        "displayName": "Error message text",
+        "canonical": "#7c1d17",
+        "source": "added",
+        "tonalRamp": [
+          "#1f0000",
+          "#4e0404",
+          "#7c1d17",
+          "#a04036",
+          "#c96458",
+          "#e88a7d",
+          "#ffb5aa",
+          "#ffe9e5"
+        ]
+      },
+      "error-line": {
+        "role": "status",
+        "displayName": "Error message border",
+        "canonical": "#e3aaa1",
+        "source": "added",
+        "tonalRamp": [
+          "#170504",
+          "#3d1b16",
+          "#65362f",
+          "#86544c",
+          "#ac776e",
+          "#cc9a92",
+          "#e8bfb9",
+          "#fee9e6"
+        ]
+      },
+      "disabled-bg": {
+        "role": "neutral",
+        "displayName": "Disabled",
+        "canonical": "#f3eee4",
+        "source": "added",
+        "tonalRamp": [
+          "#0d0b08",
+          "#292620",
+          "#49453c",
+          "#67635a",
+          "#8a867d",
+          "#aba79f",
+          "#cdcac3",
+          "#f0eeea"
+        ]
+      },
+      "unavailable-bg": {
+        "role": "neutral",
+        "displayName": "Unavailable",
+        "canonical": "#fcf8ee",
+        "source": "added",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292620",
+          "#48453d",
+          "#66635a",
+          "#89867d",
+          "#aba79f",
+          "#cdcac4",
+          "#f0eeea"
+        ]
+      },
+      "closed-bg": {
+        "role": "neutral",
+        "displayName": "Closed",
+        "canonical": "#ece5d9",
+        "source": "added",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2a261f",
+          "#4a443a",
+          "#686258",
+          "#8c857a",
+          "#ada79d",
+          "#cfcac2",
+          "#f1eee9"
+        ]
+      },
+      "preparing-bg": {
+        "role": "status",
+        "displayName": "Preparing",
+        "canonical": "#fbe9b7",
+        "source": "added",
+        "tonalRamp": [
+          "#100a00",
+          "#302501",
+          "#534314",
+          "#726234",
+          "#968556",
+          "#b6a77c",
+          "#d6caa8",
+          "#f5eedb"
+        ]
+      },
+      "delivery": {
+        "role": "status",
+        "displayName": "Out for delivery",
+        "canonical": "#1f4c66",
+        "source": "added",
+        "tonalRamp": [
+          "#000d17",
+          "#062a3d",
+          "#1d4a64",
+          "#3c6984",
+          "#5f8ca9",
+          "#85aec9",
+          "#afd0e5",
+          "#dff2fe"
+        ]
+      },
+      "delivery-bg": {
+        "role": "status",
+        "displayName": "Out for delivery background",
+        "canonical": "#dde9f0",
+        "source": "added",
+        "tonalRamp": [
+          "#080c0e",
+          "#20282c",
+          "#3d474c",
+          "#5b656b",
+          "#7d888e",
+          "#9fa9af",
+          "#c4ccd1",
+          "#eaeff2"
+        ]
+      },
+      "non-veg": {
+        "role": "status",
+        "displayName": "Non-vegetarian",
+        "canonical": "#8a3324",
+        "source": "added",
+        "tonalRamp": [
+          "#1e0100",
+          "#4b0a02",
+          "#792315",
+          "#9d4434",
+          "#c56856",
+          "#e48d7c",
+          "#fdb6a8",
+          "#ffe9e4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The QuickBite name in the top bar."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One page heading. 1.625rem on phones."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings, restaurant names and totals."
+      },
+      "dish-title": {
+        "displayName": "Dish title",
+        "purpose": "Dish names on the menu."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "A heading inside a panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Normal text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and buttons."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Short extra facts, in cocoa."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Status badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 6px 20px rgb(46 35 28 / 0.22)",
+        "purpose": "The toast and the cart bar only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "0.15s",
+        "purpose": "Background, border and opacity changes, with the browser default easing."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "1.2s ease-in-out infinite alternate",
+        "purpose": "Loading blocks fade to 50%. Off with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "one-column",
+        "value": "1000px"
+      },
+      {
+        "name": "phone",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next step on a screen.",
+      "html": "<button class=\"ds-primary\">Place order</button>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; box-sizing: border-box; min-height: 42px; padding: 0.5rem 0.875rem; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #fff; background: #6f5849; border: 1px solid #6f5849; border-radius: 8px; cursor: pointer; transition: background-color 0.15s; } .ds-primary:hover, .ds-primary:active { background: #57443a; } .ds-primary:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-primary:disabled { cursor: not-allowed; color: #6f5849; background: #f3eee4; border-color: #e8dcc3; } @media (prefers-reduced-motion: reduce) { .ds-primary { transition: none; } }"
+    },
+    {
+      "name": "Normal button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Other actions, such as Apply or Refresh.",
+      "html": "<button class=\"ds-button\">Apply</button>",
+      "css": ".ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; box-sizing: border-box; min-height: 42px; padding: 0.5rem 0.875rem; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; background: #fff; border: 1px solid #a78b71; border-radius: 8px; cursor: pointer; transition: background-color 0.15s; } .ds-button:hover, .ds-button:active { background: #f6ebce; } .ds-button:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-button:disabled { cursor: not-allowed; color: #6f5849; background: #f3eee4; border-color: #e8dcc3; } @media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Danger button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "The final step of cancelling an order.",
+      "html": "<button class=\"ds-danger\">Cancel order</button>",
+      "css": ".ds-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; box-sizing: border-box; min-height: 42px; padding: 0.5rem 0.875rem; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #fff; background: #a3271f; border: 1px solid #a3271f; border-radius: 8px; cursor: pointer; transition: background-color 0.15s; } .ds-danger:hover, .ds-danger:active { background: #83201a; } .ds-danger:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-danger:disabled { cursor: not-allowed; color: #6f5849; background: #f3eee4; border-color: #e8dcc3; } @media (prefers-reduced-motion: reduce) { .ds-danger { transition: none; } }"
+    },
+    {
+      "name": "Text button",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "Small side actions, such as Switch user or Edit.",
+      "html": "<button class=\"ds-link\">Switch user</button>",
+      "css": ".ds-link { min-height: 42px; padding: 0 0.25rem; border: 0; background: none; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #6f5849; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ds-link:hover, .ds-link:active { color: #2e231c; } .ds-link:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a white field.",
+      "html": "<label class=\"ds-field\">Email<input type=\"email\" placeholder=\"name@example.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.375rem; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; } .ds-field input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 0.5rem 0.875rem; border: 1px solid #a78b71; border-radius: 8px; background: #fff; font: 400 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; } .ds-field input::placeholder { color: #6f5849; opacity: 1; } .ds-field input:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Two choices; the selected one is honey.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Section\"><button aria-pressed=\"true\">Incoming orders</button><button aria-pressed=\"false\">Menu</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 4px; gap: 4px; border: 1px solid #a78b71; border-radius: 12px; background: #fff; } .ds-seg button { min-height: 38px; padding: 0.5rem 0.875rem; border: 0; border-radius: 8px; background: #fff; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; cursor: pointer; transition: background-color 0.15s; } .ds-seg button:hover, .ds-seg button:active { background: #f6ebce; } .ds-seg button[aria-pressed=\"true\"] { background: #e5bf89; } .ds-seg button:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; }"
+    },
+    {
+      "name": "Top bar links",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "The current page is honey; the cart shows its item count.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Restaurants</a><a href=\"#\">My orders</a><a href=\"#\">Cart<span class=\"ds-count\">2</span></a></nav>",
+      "css": ".ds-nav { display: flex; gap: 0.25rem; padding: 0.75rem; background: #fff; border-bottom: 1px solid #e8dcc3; } .ds-nav a { font: 500 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; text-decoration: none; padding: 0.5rem 0.875rem; border-radius: 8px; } .ds-nav a:hover, .ds-nav a:active { background: #f6ebce; } .ds-nav a[aria-current] { background: #e5bf89; font-weight: 600; } .ds-nav a:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-count { background: #6f5849; color: #fff; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; padding: 0.05rem 0.5rem; margin-left: 0.4rem; }"
+    },
+    {
+      "name": "Dish card",
+      "kind": "card",
+      "refersTo": "dish-card",
+      "description": "One dish on the menu, with no photo.",
+      "html": "<article class=\"ds-dish\"><h2><span class=\"ds-veg\" role=\"img\" aria-label=\"Vegetarian\"></span>Paneer Tikka</h2><p class=\"ds-hint\">Starter</p><p class=\"ds-desc\">Cottage cheese cubes grilled in the tandoor</p><div class=\"ds-foot\"><strong>₹160.00</strong><button class=\"ds-add\">Add</button></div></article>",
+      "css": ".ds-dish { box-sizing: border-box; max-width: 280px; min-height: 176px; display: flex; flex-direction: column; gap: 0.25rem; padding: 1.125rem; background: #fff; border: 1px solid #e8dcc3; border-radius: 12px; font: 400 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; } .ds-dish h2 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.2; } .ds-dish p { margin: 0; } .ds-hint { color: #6f5849; font-size: 0.875rem; } .ds-dish .ds-desc { font-size: 0.9375rem; margin-top: 0.25rem; } .ds-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; } .ds-foot strong { font-size: 1.0625rem; font-variant-numeric: tabular-nums; } .ds-veg { display: inline-block; box-sizing: border-box; width: 0.95rem; height: 0.95rem; margin-right: 0.5rem; vertical-align: -0.1em; border: 2px solid #1f6b3b; border-radius: 3px; background: radial-gradient(circle, #1f6b3b 0 2.5px, transparent 3px); } .ds-add { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; box-sizing: border-box; min-height: 42px; padding: 0.5rem 0.875rem; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #fff; background: #6f5849; border: 1px solid #6f5849; border-radius: 8px; cursor: pointer; transition: background-color 0.15s; min-width: 84px; } .ds-add:hover, .ds-add:active { background: #57443a; } .ds-add:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-add:disabled { cursor: not-allowed; color: #6f5849; background: #f3eee4; border-color: #e8dcc3; } @media (prefers-reduced-motion: reduce) { .ds-add { transition: none; } }"
+    },
+    {
+      "name": "Stepper",
+      "kind": "custom",
+      "description": "Changes how many of a dish are in the cart.",
+      "html": "<div class=\"ds-stepper\" role=\"group\" aria-label=\"Quantity\"><button aria-label=\"One less\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 12h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><span>1</span><button aria-label=\"One more\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6v12M6 12h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div>",
+      "css": ".ds-stepper { display: inline-flex; align-items: center; border: 1px solid #a78b71; border-radius: 8px; background: #fff; } .ds-stepper button { display: inline-flex; align-items: center; justify-content: center; border: 0; min-height: 38px; width: 34px; padding: 0; background: none; color: #6f5849; border-radius: 8px; cursor: pointer; transition: background-color 0.15s; } .ds-stepper button:hover, .ds-stepper button:active { background: #f6ebce; } .ds-stepper button:focus-visible { outline: 3px solid #6f5849; outline-offset: 2px; } .ds-stepper span { min-width: 1.5rem; text-align: center; font: 600 1rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Status badges",
+      "kind": "chip",
+      "refersTo": "badge-placed",
+      "description": "Order status, always in words.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-placed\">Placed</span><span class=\"ds-badge ds-preparing\">Preparing</span><span class=\"ds-badge ds-out\">Out for delivery</span><span class=\"ds-badge ds-delivered\">Delivered</span><span class=\"ds-badge ds-cancelled\">Cancelled</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ds-badge { padding: 0.2rem 0.7rem; border-radius: 999px; font: 600 0.875rem/1.45 Figtree, system-ui, sans-serif; color: #2e231c; white-space: nowrap; } .ds-placed { background: #e5bf89; } .ds-preparing { background: #fbe9b7; } .ds-out { background: #dde9f0; color: #1f4c66; } .ds-delivered { background: #e2f0e2; color: #1f6b3b; } .ds-cancelled { background: #fbe6e1; color: #a3271f; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Order Counter",
+    "overview": "QuickBite looks and works like the food-ordering apps people already know. White cards sit on a cream page. The menu is on the left and the running order is on the right, like a counter where you point at a dish and see it added to the bill.\n\nThe owner's four browns and creams give the app its character. Everything else stays quiet: one typeface, thin lines, standard buttons, lists and checkboxes. The app must not look too decorative or too plain, and it must not use unfamiliar controls or need much scrolling.\n\nThere are no photos and no ratings, because the API has none. A dish card uses its name, vegetarian mark, category, description and price instead.",
+    "keyCharacteristics": [
+      "White cards and a white top bar on a cream page.",
+      "Brown means \"do this\". Honey means \"this is selected\" or \"this step is done\".",
+      "One typeface, Figtree, for everything.",
+      "Flat surfaces with thin lines. Only things that float have a shadow.",
+      "Customer and manager screens use the same parts."
+    ],
+    "rules": [
+      {
+        "name": "The Four Colours Rule",
+        "body": "The owner's four colours carry the brand. Added colours are only for reading, dividing or giving a status. Never add another brand colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brown Acts, Honey Marks Rule",
+        "body": "Cocoa fills things you press to move forward. Honey fills things that are selected, done or announced. A honey button always means \"selected\", never \"press me\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Taupe Is Not Text Rule",
+        "body": "Taupe is for borders. Quiet text uses cocoa.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lined-Up Numbers Rule",
+        "body": "Prices and quantities use figures of equal width (`tabular-nums`). In tables on wide screens they are right-aligned.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Headings, buttons, badges and labels use sentence case: \"Place order\", \"Out for delivery\". No all-capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Order in View Rule",
+        "body": "On a menu, the running order is always on screen: the side panel when wide, the cart bar when narrow (once it holds a dish).",
+        "section": "layout"
+      },
+      {
+        "name": "The No Jump Rule",
+        "body": "Messages about adding a dish float at the bottom of the window. The dish buttons never move under the pointer.",
+        "section": "layout"
+      },
+      {
+        "name": "The Only Floaters Cast Shadows Rule",
+        "body": "A card, panel, table or button in the page has no shadow, also on hover. Something fixed above the page has the floating shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use cocoa (#6F5849) for the main action and honey (#E5BF89) for what is selected or done.",
+      "Do put content on white cards with a 1px line (#E8DCC3) and 12px corners.",
+      "Do use cocoa for quiet text on white and cream.",
+      "Do use the vegetarian mark before a dish name instead of a photo.",
+      "Do show the API's own error text, close to the button that caused it.",
+      "Do write the status in words on every badge.",
+      "Do keep controls at least 42px high for main actions, and keep the 3px focus outline.",
+      "Do build customer and manager screens from the same parts."
+    ],
+    "donts": [
+      "Don't add photos, ratings, delivery times or any other data that the API does not give.",
+      "Don't add another brand colour. Green, red and blue are only for status and the vegetarian mark.",
+      "Don't use taupe (#A78B71) for text.",
+      "Don't put a shadow on cards, panels or buttons that sit in the page.",
+      "Don't show story numbers such as US-09 on screen.",
+      "Don't replace standard lists, checkboxes and buttons with unusual controls.",
+      "Don't show messages in a way that moves the dish buttons."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "9789176de16b1a5e0b0e1a6f57815856e711ee7037397b23aef083f4a8e47a3a"
+  }
+}
